@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dashboard Anästhesie</title>
+<meta name="theme-color" content="#263238">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Anästhesie">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f2,#111619);--ink:light-dark(#1b2226,#e7ecee);--mut:light-dark(#5b676d,#9aa7ad);
+--head:#263238;--a:#50777d;--r:#474760;--inv:#6b5a7a;--g:#5f8f7c;--op:#5d5aa0;--x:#c96a5e;
+--card:light-dark(#fff,#1a2125);--track:light-dark(#dfe4e7,#2a3338);--ok:#3d7a3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif;margin:0;overflow-x:clip}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--head);z-index:20}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--head);color:#fff;
+padding:14px max(5vw,16px,env(safe-area-inset-right,0px)) 14px max(5vw,16px,env(safe-area-inset-left,0px));
+display:flex;align-items:center;gap:12px}
+header h1{font-size:22px;font-weight:800;margin:0;flex:1;line-height:1.1}
+.tot{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tot small{font-weight:400;opacity:.7}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(4vw,12px,env(safe-area-inset-left,0px));padding-right:max(4vw,12px,env(safe-area-inset-right,0px));padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+#note{margin:12px 0 0;font-size:14px;color:var(--mut)}
+#note:empty{display:none}
+h2{font-size:15px;font-weight:600;color:var(--mut);margin:22px 4px 8px}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;color:#fff;border-radius:12px;margin-bottom:6px;min-height:68px;overflow:hidden}
+.row button{all:unset;height:68px;display:grid;place-items:center;font-size:32px;font-weight:400;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.row button:active{background:rgba(255,255,255,.18)}
+.row button:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+.row button:disabled{opacity:.35}
+.lab{text-align:center}
+.lab b{display:block;font-size:20px;font-weight:600}
+.lab span{font-size:17px;font-variant-numeric:tabular-nums;opacity:.9}
+.bump{animation:b .25s}
+@keyframes b{50%{transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.bump{animation:none}}
+.sum{background:var(--card);border-radius:14px;padding:6px 14px 10px}
+.big{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 0 4px}
+.big b{font-size:22px;font-weight:800}
+.big span{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+.big span small{font-size:20px;font-weight:400;color:var(--mut)}
+.bar{height:10px;border-radius:5px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px}
+.it{padding:10px 0;border-top:1px solid var(--track)}
+.it:first-of-type{border-top:0}
+.it div:first-child{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}
+.it em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--mut)}
+.it em b{color:var(--ink)}
+.done em::after{content:" ✓";color:var(--ok);font-weight:800}
+.extra{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px 16px;padding:10px 0 4px}
+.extra div{display:flex;justify-content:space-between;border-bottom:1px solid var(--track);padding:6px 0}
+.extra b{font-variant-numeric:tabular-nums}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.tools button{font:600 16px Figtree,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--track);background:var(--card);color:var(--ink);cursor:pointer}
+.tools button:focus-visible{outline:3px solid var(--a)}
+.tools a{font:600 16px Figtree,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--track);background:var(--card);color:var(--ink);display:inline-flex;align-items:center;text-decoration:none}
+.btn{font:600 16px Figtree,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--track);background:var(--card);color:var(--ink);display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.btn.pri{background:var(--a);border-color:var(--a);color:#fff}
+label.btn:focus-within,.btn:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.imp{background:var(--card);border-radius:14px;padding:16px;margin-top:14px;border-left:6px solid var(--a)}
+.imp b{font-size:18px}.imp p{margin:6px 0 12px;color:var(--mut)}
+#who{font-size:13px;color:var(--mut);margin-top:18px}
+.tools small{flex-basis:100%;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header><h1>Dashboard Anästhesie</h1><div class="tot" id="htot">–</div></header>
+<div class="wrap">
+<p id="note">Lade gespeicherte Zahlen …</p>
+<div class="imp" id="welcome" hidden><b>Noch keine Zahlen gespeichert</b><p>Hast du einen CSV-Export aus der alten App? Dann hier importieren. Sonst einfach mit Plus loslegen.</p><label class="btn pri">CSV importieren<input type="file" accept=".csv,text/csv,text/plain" data-imp hidden></label></div>
+<div id="list"></div>
+<h2>Übersicht</h2>
+<div class="sum" id="sum"></div>
+<div class="tools"><a class="btn" href="api/export.csv" download>Als CSV sichern</a><label class="btn">CSV importieren<input type="file" accept=".csv,text/csv,text/plain" data-imp hidden></label><small>Gleiches Format wie der Export der alten App. Automatische Sicherung täglich auf dem Server.</small></div>
+<div class="imp" id="confirm" hidden><b>Import ersetzt alle Zähler</b><p id="cmsg"></p><div class="tools" style="margin-top:8px"><button type="button" class="btn pri" id="cyes">Ersetzen</button><button type="button" class="btn" id="cno">Abbrechen</button></div></div>
+<p id="who"></p>
+</div>
+
+<script>
+{
+const C=[
+ ['Atemweg','--a',[['itn','ITN'],['lm','LM'],['video','Video'],['fiber','Fiber'],['sono','Sono']]],
+ ['Regionalanästhesie','--r',[['pda','PDA'],['spa','SPA'],['nfb','NFB'],['axb','AXB'],['isb','ISB'],['dib','DIB'],['sonstige','Sonstige'],['pwb','PWB']]],
+ ['Geburtshilfe & Kinder','--g',[['sectio_itn','Sectio ITN'],['sectio_reg','Sectio Reg'],['pda_geburt','PDA Geburt'],['kind','Kind']]],
+ ['OP-Gebiet & Patient','--op',[['abdomen','Abdomen'],['asa3','ASA 3'],['kopf','Kopf'],['kopf_hals','Kopf/Hals'],['thorax','Thorax'],['ambulant','Ambulant']]],
+ ['Invasive Verfahren','--inv',[['zvk','ZVK'],['art','ART'],['broncho','Broncho'],['pleura','Pleura']]],
+ ['Intensiv','--x',[['intensiv','Intensiv'],['niv','NIV']]]
+];
+const CSV_ORDER=[['itn','ITN'],['lm','LM'],['video','Video'],['sono','Sono'],['fiber','Fiber'],['pda','PDA'],['spa','SPA'],['nfb','NFB'],['axb','AXB'],['isb','ISB'],['dib','DIB'],['sonstige','Sonstige'],['pwb','PWB'],['zvk','ZVK'],['art','ART'],['broncho','Broncho'],['pleura','Pleura'],['sectio_itn','Sectio ITN'],['sectio_reg','Sectio Reg'],['pda_geburt','PDA Geburt'],['kind','Kind'],['abdomen','Abdomen'],['asa3','ASA 3'],['kopf','Kopf'],['kopf_hals','Kopf/Hals'],['thorax','Thorax'],['ambulant','Ambulant'],['intensiv','Intensiv'],['niv','niv']];
+const KEYS=CSV_ORDER.map(k=>k[0]);
+const S=(...k)=>c=>k.reduce((a,x)=>a+(c[x]||0),0);
+const RUECK=['spa','pda','sectio_reg','pda_geburt'],PERI=['nfb','axb','isb','dib','sonstige','pwb'];
+const TOTAL=S('itn','lm','video','fiber','sectio_itn',...RUECK,...PERI);
+const GOALS=[
+ ['Fiberoptik',S('fiber'),25],['Video',S('video'),20],['Sono',S('sono'),50],['Abdomen',S('abdomen'),300],
+ ['ASA 3',S('asa3'),100],['Kopf',S('kopf'),25],['Kindernarkosen',S('kind'),50],
+ ['Geburtshilfe',S('sectio_itn','sectio_reg','pda_geburt'),50],['Sectio',S('sectio_itn','sectio_reg'),25],
+ ['Thorax',S('thorax'),25],['Kopf/Hals',S('kopf_hals'),100],['rückenm. Reg.',S(...RUECK),50],['periph. Reg.',S(...PERI),50]];
+const EXTRA=[['ZVK','zvk'],['Arterie','art'],['Broncho','broncho'],['Pleura','pleura'],['Ambulant','ambulant'],['Intensiv','intensiv'],['NIV','niv']];
+const GOAL_COL='#7367c7';
+
+let c={};KEYS.forEach(k=>c[k]=0);
+let loaded=false;
+const $=id=>document.getElementById(id);
+const note=t=>{$('note').textContent=t};
+$('list').innerHTML=C.map(([t,col,items])=>`<h2>${t}</h2>`+items.map(([k,l])=>
+ `<div class="row" style="background:var(${col})"><button type="button" data-k="${k}" data-d="-1" aria-label="${l} minus eins">−</button><div class="lab"><b>${l}</b><span id="v_${k}">0</span></div><button type="button" data-k="${k}" data-d="1" aria-label="${l} plus eins">+</button></div>`).join('')).join('');
+
+function render(){
+ KEYS.forEach(k=>{$('v_'+k).textContent=c[k]||0});
+ const t=TOTAL(c);
+ $('htot').innerHTML=`${t}<small> / 1800</small>`;
+ const pc=x=>Math.min(100,Math.round(x*100));
+ $('sum').innerHTML=`<div class="big"><b>Gesamt</b><span>${t} <small>/ 1800</small></span></div><div class="bar"><i style="width:${pc(t/1800)}%;background:var(--ok)"></i></div>`+
+  GOALS.map(([n,f,g])=>{const v=f(c);return `<div class="it${v>=g?' done':''}"><div><span>${n}</span><em><b>${v}</b> / ${g}</em></div><div class="bar"><i style="width:${pc(v/g)}%;background:${GOAL_COL}"></i></div></div>`}).join('')+
+  `<h2 style="margin:16px 0 0">Ohne Ziel</h2><div class="extra">${EXTRA.map(([n,k])=>`<div><span>${n}</span><b>${c[k]||0}</b></div>`).join('')}</div>`;
+ document.querySelectorAll('.row button[data-d="-1"]').forEach(b=>{b.disabled=!(c[b.dataset.k]>0)});
+}
+render();
+
+$('list').addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-k]');if(!b||!loaded)return;
+ const k=b.dataset.k,d=Number(b.dataset.d);
+ if(d<0&&!(c[k]>0))return;
+ const before=c[k];c[k]=Math.max(0,before+d);render();
+ const v=$('v_'+k);v.classList.remove('bump');void v.offsetWidth;v.classList.add('bump');
+ try{
+  const r=await fetch('api/counts/'+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({d}),credentials:'same-origin'});
+  if(!r.ok)throw new Error(r.status);
+  const j=await r.json();c[k]=j.n;note('');render();showWelcome();
+ }catch(err){c[k]=before;render();note('Nicht gespeichert, keine Verbindung oder Login abgelaufen. Bitte Seite neu laden und nochmal tippen.');}
+});
+
+let pendingCsv=null;
+function showWelcome(){$('welcome').hidden=!(loaded&&KEYS.every(k=>!c[k]))}
+async function doImport(text){
+ try{
+  const r=await fetch('api/import',{method:'POST',headers:{'Content-Type':'text/csv'},body:text,credentials:'same-origin'});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||('Fehler '+r.status));
+  Object.assign(c,j.counts);render();showWelcome();
+  note(`Import fertig: ${j.imported} Kategorien übernommen`+(j.unknown&&j.unknown.length?`, ignoriert: ${j.unknown.join(', ')}`:'')+'.');
+ }catch(e){note('Import fehlgeschlagen: '+e.message)}
+}
+document.addEventListener('change',async e=>{
+ const inp=e.target.closest('input[data-imp]');if(!inp||!inp.files[0])return;
+ const text=await inp.files[0].text();inp.value='';
+ if(KEYS.some(k=>c[k])){pendingCsv=text;$('cmsg').textContent=`Aktuell gespeichert: ${TOTAL(c)} gesamt. Diese Zahlen werden durch die Datei ersetzt.`;$('confirm').hidden=false;$('confirm').scrollIntoView({block:'center'});return}
+ doImport(text);
+});
+$('cyes').onclick=()=>{$('confirm').hidden=true;if(pendingCsv)doImport(pendingCsv);pendingCsv=null};
+$('cno').onclick=()=>{$('confirm').hidden=true;pendingCsv=null};
+
+async function load(){
+ try{
+  const r=await fetch('api/counts',{credentials:'same-origin',cache:'no-store'});
+  if(!r.ok)throw new Error(r.status);
+  const j=await r.json();Object.assign(c,j.counts);loaded=true;note('');render();showWelcome();
+  $('who').textContent=j.user?'Angemeldet als '+j.user:'';
+ }catch(e){note(loaded?'Verbindung verloren. Angezeigt wird der letzte Stand.':'Zahlen konnten nicht geladen werden. Bitte Seite neu laden.');}
+}
+load();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+}
+</script>
+</body>
+</html>

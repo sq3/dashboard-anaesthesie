@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: dashboard-anaesthesie-data
+spec:
+  accessModes: ["ReadWriteOnce"]
+  # storageClassName: longhorn   # set by the platform / overlay if no default class
+  resources:
+    requests:
+      storage: 1Gi
