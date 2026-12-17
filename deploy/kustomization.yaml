@@ -10,4 +10,4 @@ resources:
   - service.yaml
 images:
   - name: ghcr.io/sq3/dashboard-anaesthesie
-    newTag: latest
+    newTag: sha-859f5f2
