@@ -27,7 +27,7 @@ Pro Kategorie Plus/Minus, darunter die Übersicht mit Gesamt x/1800 und den Ziel
 
 - GitHub Actions baut bei Push auf `main` ein Multi-Arch-Image (amd64/arm64) nach `ghcr.io/sq3/dashboard-anaesthesie:sha-<short>` und pinnt den Tag in `deploy/kustomization.yaml` (GitOps-Commit vom Bot).
 - `deploy/` ist ein Kustomize-Verzeichnis (Deployment, Service, PVC), gedacht als Source einer ArgoCD-Application im Homelab-GitOps-Repo. Ingress/HTTPRoute, oauth2-proxy und Namespace kommen von der Plattform.
-- Das GHCR-Package ist privat: der Cluster braucht ein Pull-Secret `ghcr-pull` im Ziel-Namespace.
+- Das GHCR-Package ist öffentlich (einmalig nach dem ersten Build in den Package-Settings auf Public stellen, falls GitHub es privat anlegt). Die Referenz auf `ghcr-pull` im Deployment ist dann wirkungslos und kann per Patch entfernt werden.
 
 ## Lokal
 
