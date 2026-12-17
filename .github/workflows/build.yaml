@@ -2,7 +2,7 @@ name: build
 on:
   push:
     branches: [main]
-    paths-ignore: ["deploy/**", "README.md"]
+    paths-ignore: ["deploy/**", "docs/**", "README.md", "LICENSE"]
   workflow_dispatch:
 permissions:
   contents: write
