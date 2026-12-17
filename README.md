@@ -5,7 +5,7 @@
 <h1 align="center">Dashboard Anästhesie</h1>
 
 <p align="center">
-  Strichliste für die Anästhesie-Weiterbildung: pro Verfahren ein Tipp auf Plus, darunter der Stand gegen die Richtzahlen.
+  A tally sheet for anaesthesia residency training: one tap on plus per procedure, with progress against the required case numbers right below.
 </p>
 
 <p align="center">
@@ -18,90 +18,94 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
-    <img src="docs/screenshot-light.png" width="720" alt="Links die Zähler mit Plus und Minus je Verfahren, rechts die Übersicht mit Gesamt 985 von 1800 und Fortschrittsbalken je Richtzahl (Beispieldaten)">
+    <img src="docs/screenshot-light.png" width="720" alt="Left: counters with plus and minus for each procedure. Right: overview with a total of 985 of 1800 and a progress bar per target (sample data)">
   </picture>
-  <br><sub>Beispieldaten</sub>
+  <br><sub>Sample data</sub>
 </p>
 
-## Worum es geht
+## What it's about
 
-Die iOS-App „Dashboard Anästhesie“ ist aus dem App Store verschwunden und ließ sich auf ein neues iPhone nicht mehr übertragen. Dieses Projekt ersetzt sie als kleine Web-App: gleiche Bedienung, aber die Daten liegen auf einem Server und überstehen jeden Gerätewechsel.
+Anaesthesia residents in Germany have to log a minimum number of procedures (intubations, regional blocks, C-sections, paediatric cases and so on) before they can sit their specialist exam. Many used the iOS app "Dashboard Anästhesie" to keep count. It disappeared from the App Store and could no longer be moved to a new iPhone, taking years of tallies with it.
 
-- **Zählen:** Plus und Minus für 29 Kategorien (Atemweg, Regionalanästhesie, Geburtshilfe, OP-Gebiet, invasive Verfahren, Intensiv)
-- **Übersicht:** Gesamt gegen 1800 und jede Gruppe gegen ihre Richtzahl, mit Haken bei erreichtem Ziel
-- **Import und Export:** CSV im Format der alten App, Import direkt nach dem Login
-- **Mehrere Accounts:** jede Person sieht nur ihre eigenen Zahlen
-- **Aufs iPhone:** in Safari „Zum Home-Bildschirm“, läuft dann wie eine App
-- **Hell und dunkel:** folgt der Systemeinstellung
+This project replaces it with a small web app: same workflow, but the data lives on a server and survives every device change. The UI is in German, like the original.
 
-## Architektur
+- **Counting:** plus and minus for 29 categories (airway, regional anaesthesia, obstetrics, surgical field, invasive procedures, ICU)
+- **Overview:** total against 1800 and every group against its target, with a check mark once a target is reached
+- **Import and export:** CSV in the old app's format, import right after login
+- **Multiple accounts:** everyone sees only their own numbers
+- **On the iPhone:** "Add to Home Screen" in Safari, then it runs like an app
+- **Light and dark:** follows the system setting
+
+## Architecture
 
 ```
 Browser ──► oauth2-proxy (SSO) ──► dashboard-anaesthesie ──► SQLite (/data)
-             setzt X-Forwarded-Email      Node, 1 Replica          tägl. Snapshot
+             sets X-Forwarded-Email     Node, 1 replica           daily snapshot
 ```
 
-- **Ein Prozess, keine Abhängigkeiten:** `server.js` nutzt nur Node-Bordmittel, inklusive `node:sqlite`. Kein `npm install`, kein Build-Schritt.
-- **Auth macht der Proxy, nicht die App.** Die App liest den Account aus `X-Forwarded-Email`, `X-Auth-Request-Email` oder `X-Forwarded-User` und antwortet ohne Header mit 401.
-- **Daten:** Tabelle `counts` (Account, Kategorie, Stand) und `events` als Audit-Log, in dem jeder Tipp und jeder Import mit Zeit und Account steht.
-- **Backup:** einmal täglich ein Snapshot per `VACUUM INTO` nach `/data/backups/`, die letzten 30 bleiben liegen. Weil das auf demselben Volume liegt, braucht es zusätzlich ein Volume-Backup.
-- **Betrieb:** genau 1 Replica mit Strategy `Recreate` auf einem RWO-Volume, weil SQLite nur einen Schreiber verträgt.
+- **One process, zero dependencies:** `server.js` uses only Node built-ins, including `node:sqlite`. No `npm install`, no build step.
+- **The proxy handles auth, not the app.** The app reads the account from `X-Forwarded-Email`, `X-Auth-Request-Email` or `X-Forwarded-User` and returns 401 without one of these headers.
+- **Data:** a `counts` table (account, category, count) and an `events` table as an audit log that records every tap and every import with timestamp and account.
+- **Backup:** once a day a snapshot via `VACUUM INTO` to `/data/backups/`, keeping the last 30. Since these sit on the same volume, you still need a volume backup on top.
+- **Operations:** exactly 1 replica with strategy `Recreate` on an RWO volume, because SQLite only tolerates a single writer.
 
 > [!IMPORTANT]
-> Die App vertraut dem Account-Header ungeprüft. Den Pod darf deshalb nur der Proxy erreichen. Im Cluster sorgt eine NetworkPolicy dafür. Ohne sie kann jeder, der den Service direkt anspricht, einen fremden Account vortäuschen.
+> The app trusts the account header without verification. Only the proxy may reach the pod. In the cluster a NetworkPolicy enforces this. Without it, anyone who talks to the service directly can impersonate another account.
 
 ## API
 
-| Methode | Pfad | Zweck |
+| Method | Path | Purpose |
 |---|---|---|
-| `GET` | `/api/counts` | Stand aller Kategorien des Accounts |
-| `POST` | `/api/counts/:key` | Body `{"d":1}` oder `{"d":-1}`, atomar, nie unter 0 |
-| `POST` | `/api/import` | Body ist CSV-Text im Format der alten App und ersetzt alle Zähler des Accounts |
-| `GET` | `/api/export.csv` | CSV im Format der alten App |
-| `GET` | `/healthz` | Liveness und Readiness, ohne Auth |
+| `GET` | `/api/counts` | Current count of every category for the account |
+| `POST` | `/api/counts/:key` | Body `{"d":1}` or `{"d":-1}`, atomic, never below 0 |
+| `POST` | `/api/import` | Body is CSV text in the old app's format and replaces all of the account's counters |
+| `GET` | `/api/export.csv` | CSV in the old app's format |
+| `GET` | `/healthz` | Liveness and readiness, no auth |
 
-## Lokal starten
+## Run locally
 
 ```bash
-DEV_USER=ich@example.com PORT=8080 node server.js
+DEV_USER=me@example.com PORT=8080 node server.js
 ```
 
-`DEV_USER` ersetzt den Proxy-Header und ist nur für die lokale Entwicklung gedacht. Daten landen in `./data`.
+`DEV_USER` stands in for the proxy header and is meant for local development only. Data goes to `./data`.
 
-Mit Docker:
+With Docker:
 
 ```bash
 docker build -t dashboard-anaesthesie .
-docker run --rm -p 8080:8080 -e DEV_USER=ich@example.com -v "$PWD/data:/data" dashboard-anaesthesie
+docker run --rm -p 8080:8080 -e DEV_USER=me@example.com -v "$PWD/data:/data" dashboard-anaesthesie
 ```
 
 ## Deployment
 
-- **Image:** GitHub Actions baut bei jedem Push auf `main` ein Multi-Arch-Image (amd64, arm64) als `ghcr.io/sq3/dashboard-anaesthesie:sha-<short>` und schreibt den neuen Tag in `deploy/kustomization.yaml`. ArgoCD muss also nur dem Repo folgen.
-- **Manifeste:** `deploy/` ist ein Kustomize-Verzeichnis mit Deployment, Service und PVC. Es ist als Source einer ArgoCD-Application gedacht. Namespace, Route, oauth2-proxy, NetworkPolicy und StorageClass kommen von der Plattform.
-- **Package-Sichtbarkeit:** Legt GitHub das Image beim ersten Build privat an, stellst du es einmal in den Package-Settings auf Public. Die Referenz auf `ghcr-pull` im Deployment ist dann wirkungslos und kann per Patch entfernt werden.
+- **Image:** on every push to `main`, GitHub Actions builds a multi-arch image (amd64, arm64) as `ghcr.io/sq3/dashboard-anaesthesie:sha-<short>` and writes the new tag into `deploy/kustomization.yaml`. ArgoCD only has to follow the repo.
+- **Manifests:** `deploy/` is a Kustomize directory with Deployment, Service and PVC, meant as the source of an ArgoCD Application. Namespace, route, oauth2-proxy, NetworkPolicy and StorageClass come from the platform.
+- **Package visibility:** if GitHub creates the image as private on the first build, switch it to public once in the package settings. The `ghcr-pull` reference in the Deployment then has no effect and can be removed with a patch.
 
-## Wie gerechnet wird
+## How the numbers add up
 
-| Übersicht | Summe aus | Ziel |
-|---|---|---|
-| **Gesamt** | ITN, LM, Video, Fiber, Sectio ITN, alle rückenmarksnahen und peripheren Verfahren | 1800 |
-| Fiberoptik | Fiber | 25 |
-| Video | Video | 20 |
-| Sono | Sono | 50 |
-| Abdomen | Abdomen | 300 |
-| ASA 3 | ASA 3 | 100 |
-| Kopf | Kopf | 25 |
-| Kindernarkosen | Kind | 50 |
-| Geburtshilfe | Sectio ITN, Sectio Reg, PDA Geburt | 50 |
-| Sectio | Sectio ITN, Sectio Reg | 25 |
-| Thorax | Thorax | 25 |
-| Kopf/Hals | Kopf/Hals | 100 |
-| rückenm. Reg. | SPA, PDA, Sectio Reg, PDA Geburt | 50 |
-| periph. Reg. | NFB, AXB, ISB, DIB, Sonstige, PWB | 50 |
+Tile labels are shown as they appear in the (German) UI.
 
-Ziele und Summen sind aus der alten App übernommen und gegen deren Werte geprüft. ZVK, Arterie, Broncho, Pleura, Ambulant, Intensiv und NIV werden gezählt, haben aber kein Ziel.
+| Tile | Meaning | Sum of | Target |
+|---|---|---|---|
+| **Gesamt** | Total | ITN, LM, Video, Fiber, Sectio ITN, all neuraxial and peripheral blocks | 1800 |
+| Fiberoptik | Fibreoptic intubation | Fiber | 25 |
+| Video | Video laryngoscopy | Video | 20 |
+| Sono | Ultrasound | Sono | 50 |
+| Abdomen | Abdominal surgery | Abdomen | 300 |
+| ASA 3 | ASA 3 patients | ASA 3 | 100 |
+| Kopf | Neurosurgery | Kopf | 25 |
+| Kindernarkosen | Paediatric anaesthesia | Kind | 50 |
+| Geburtshilfe | Obstetrics | Sectio ITN, Sectio Reg, PDA Geburt | 50 |
+| Sectio | C-section | Sectio ITN, Sectio Reg | 25 |
+| Thorax | Thoracic surgery | Thorax | 25 |
+| Kopf/Hals | Head and neck surgery | Kopf/Hals | 100 |
+| rückenm. Reg. | Neuraxial regional | SPA, PDA, Sectio Reg, PDA Geburt | 50 |
+| periph. Reg. | Peripheral regional | NFB, AXB, ISB, DIB, Sonstige, PWB | 50 |
 
-## Lizenz
+Targets and sums are taken from the old app and checked against its values. ZVK (central line), Arterie (arterial line), Broncho, Pleura, Ambulant (outpatient), Intensiv (ICU) and NIV are counted but have no target.
+
+## License
 
 [MIT](LICENSE) © 2026 Marc Schnitzius
